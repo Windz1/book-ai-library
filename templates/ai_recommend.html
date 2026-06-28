@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}AI 智能推荐 - 书伴AI{% endblock %}
+{% block content %}
+<section class="ai-hero">
+  <div class="container ai-hero-inner">
+    <div><span class="eyebrow">AI READING ADVISOR</span><h1>让 AI 找到适合你的下一本书</h1><p>告诉我你的兴趣、专业方向或学习目标，我会从校园馆藏中给出个性化建议。</p></div>
+    <div class="ai-badge">AI<span>智能推荐引擎</span></div>
+  </div>
+</section>
+<section class="container ai-layout">
+  <div class="recommend-form-card">
+    <h2>描述你的学习需求</h2>
+    <form method="post" action="/ai-recommend/interest">
+      <textarea name="interest" rows="6" required placeholder="例如：我想学习 Python、人工智能和深度学习，想找适合入门的书。">{{ interest or '' }}</textarea>
+      <div class="prompt-tags">
+        <button type="button" data-prompt="我想学习 Python、人工智能和深度学习，适合入门的书有哪些？">Python + AI 入门</button>
+        <button type="button" data-prompt="我想学习 Web 前端和后端开发，希望完成一个完整项目。">Web 项目开发</button>
+        <button type="button" data-prompt="我想提升算法、数据结构和计算机基础能力。">计算机基础</button>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">✨ 生成 AI 推荐</button>
+    </form>
+    <div class="divider"><span>或者</span></div>
+    <form method="post" action="/ai-recommend/history">
+      <button class="btn btn-soft btn-block" type="submit">根据我的借阅记录推荐</button>
+    </form>
+    <p class="privacy-tip">🔒 推荐记录仅用于本系统个性化服务</p>
+  </div>
+
+  <div class="recommend-results">
+    {% if recommendations %}
+      <div class="section-heading small"><div><span class="eyebrow">PERSONALIZED FOR YOU</span><h2>{{ recommend_title }}</h2></div></div>
+      {% for item in recommendations %}
+      <article class="recommend-card">
+        <div class="recommend-number">{{ loop.index }}</div>
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p><strong>推荐理由</strong>{{ item.reason }}</p>
+          <div class="recommend-extra"><span><b>适合人群</b>{{ item.audience }}</span><span><b>学习建议</b>{{ item.advice }}</span></div>
+          {% if item.book_id %}<a href="/books/{{ item.book_id }}">查看图书详情 →</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="ai-placeholder"><div class="orbit">✦</div><h2>你的专属推荐将在这里出现</h2><p>输入学习目标，或让系统分析你的借阅历史。</p></div>
+      {% if records %}
+      <div class="history-box">
+        <h3>最近推荐记录</h3>
+        {% for record in records %}
+          <div><span>{{ '兴趣推荐' if record.recommend_type == 'interest' else '历史推荐' }}</span><p>{{ record.input_text }}</p><time>{{ record.created_at.strftime('%m-%d %H:%M') }}</time></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

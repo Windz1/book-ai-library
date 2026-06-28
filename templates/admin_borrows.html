@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}借阅管理 - 书伴AI{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="section-heading"><div><span class="eyebrow">BORROW MANAGEMENT</span><h1>借阅记录管理</h1><p>查看全部学生借阅记录并处理归还状态</p></div></div>
+  <div class="tabs">
+    <a class="{{ 'active' if not status }}" href="/admin/borrows">全部记录</a>
+    <a class="{{ 'active' if status == 'borrowing' }}" href="/admin/borrows?status=borrowing">借阅中</a>
+    <a class="{{ 'active' if status == 'returned' }}" href="/admin/borrows?status=returned">已归还</a>
+  </div>
+  {% if records %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>记录</th><th>学生</th><th>图书</th><th>借阅时间</th><th>归还时间</th><th>状态管理</th></tr></thead>
+      <tbody>
+      {% for record in records %}
+      <tr>
+        <td>#{{ record.id }}</td><td><strong>{{ record.user.username }}</strong></td><td>{{ record.book.title }}</td>
+        <td>{{ record.borrow_time.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ record.return_time.strftime('%Y-%m-%d %H:%M') if record.return_time else '—' }}</td>
+        <td>
+          <form class="inline-form" method="post" action="/admin/borrows/{{ record.id }}/status">
+            <select name="status"><option value="borrowing" {% if record.status == 'borrowing' %}selected{% endif %}>借阅中</option><option value="returned" {% if record.status == 'returned' %}selected{% endif %}>已归还</option></select>
+            <button class="btn btn-small btn-primary" type="submit">更新</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty-state"><span>🗂️</span><h3>暂无相关借阅记录</h3></div>{% endif %}
+</section>
+{% endblock %}

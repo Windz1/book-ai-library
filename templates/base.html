@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}书伴AI{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='/images/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+  <script defer src="{{ url_for('static', path='/js/main.js') }}?v=2"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/">
+      <img src="{{ url_for('static', path='/images/logo.png') }}" alt="书伴AI Logo" style="width: 36px; height: 36px; border-radius: 9px; object-fit: contain; display: block;">
+      <span>书伴AI</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航">☰</button>
+    <nav class="nav-links">
+      <a href="/">图书大厅</a>
+      {% if current_user %}
+        {% if current_user.role == 'admin' %}
+          <a href="/admin/books">图书管理</a>
+          <a href="/admin/borrows">借阅管理</a>
+          <a href="/admin/stats">数据统计</a>
+        {% else %}
+          <a href="/my-borrows">我的借阅</a>
+          <a href="/ai-recommend">AI 推荐</a>
+        {% endif %}
+        <span class="user-chip">{{ current_user.username }} · {{ '管理员' if current_user.role == 'admin' else '学生' }}</span>
+        <a href="/logout">退出</a>
+      {% else %}
+        <a href="/login">登录</a>
+        <a class="nav-cta" href="/register">注册</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if flash %}
+    <div class="flash flash-{{ flash.category }}" role="alert">
+      {{ flash.message }}<button type="button" class="flash-close">×</button>
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    <div>
+      <strong>书伴AI</strong>
+      <span>校园图书借阅与智能推荐系统</span>
+    </div>
+    <span>杭州科技职业技术学院 · AI 项目开发课程大作业</span>
+  </footer>
+</body>
+</html>

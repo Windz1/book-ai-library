@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}图书大厅 - 书伴AI{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">SMART CAMPUS LIBRARY</span>
+    <h1>书伴AI，让阅读更懂你</h1>
+    <p>发现优质校园馆藏，让人工智能为你的专业学习与成长规划下一本好书。</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="#book-list">探索馆藏</a>
+      {% if current_user and current_user.role == 'user' %}
+        <a class="btn btn-outline-light" href="/ai-recommend">获取 AI 推荐</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="book-stack"><span></span><span></span><span></span></div>
+    <div class="ai-orb">AI</div>
+  </div>
+</section>
+
+<section class="container" id="book-list">
+  <div class="section-heading">
+    <div><span class="eyebrow">LIBRARY COLLECTION</span><h2>探索校园馆藏</h2></div>
+    <span class="result-count">共 {{ books|length }} 本结果</span>
+  </div>
+  <form class="filter-bar" method="get">
+    <div class="search-box"><span>⌕</span><input name="q" value="{{ q }}" placeholder="搜索书名或作者"></div>
+    <select name="category">
+      <option value="">全部分类</option>
+      {% for item in categories %}<option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <select name="sort">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>最新收录</option>
+      <option value="popular" {% if sort == 'popular' %}selected{% endif %}>热门借阅</option>
+    </select>
+    <label class="check-label"><input type="checkbox" name="available" value="true" {% if available %}checked{% endif %}> 仅看有库存</label>
+    <button class="btn btn-primary" type="submit">筛选图书</button>
+    <a class="btn btn-ghost" href="/">重置</a>
+  </form>
+
+  {% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+    <article class="book-card">
+      <a class="cover-wrap" href="/books/{{ book.id }}">
+        <img src="{{ book.cover_url }}" alt="{{ book.title }}封面" loading="lazy">
+        <span class="category-tag">{{ book.category }}</span>
+        <span class="stock-tag {{ 'out' if book.available_count == 0 else '' }}">{{ '暂无库存' if book.available_count == 0 else '可借阅' }}</span>
+      </a>
+      <div class="book-card-body">
+        <h3><a href="/books/{{ book.id }}">{{ book.title }}</a></h3>
+        <p class="book-author">{{ book.author }} · {{ book.publisher }}</p>
+        <p class="book-desc">{{ book.description }}</p>
+        <div class="book-meta">
+          <span>{{ book.difficulty }} · 库存 <strong>{{ book.available_count }}/{{ book.total_count }}</strong></span>
+          <span>借阅 <strong>{{ book.borrow_count }}</strong> 次</span>
+        </div>
+        <a class="btn btn-soft btn-block" href="/books/{{ book.id }}">查看详情</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="empty-state"><span>🔎</span><h3>没有找到匹配的图书</h3><p>请尝试更换关键词或筛选条件。</p></div>
+  {% endif %}
+</section>
+
+<button class="chat-launcher" type="button" aria-label="打开书伴AI助手">
+  <span>AI</span><b>问问书伴</b>
+</button>
+<aside class="chat-panel" aria-label="书伴AI图书馆助手">
+  <header>
+    <div><span class="chat-avatar">AI</span><div><strong>书伴AI助手</strong><small>馆藏检索 · 阅读推荐</small></div></div>
+    <button class="chat-close" type="button" aria-label="关闭">×</button>
+  </header>
+  <div class="chat-messages">
+    <div class="chat-message assistant">
+      <div><span>你好！我已经连接校园图书馆，可以帮你找书、规划学习路径，并提供可直接打开的馆藏链接。</span></div>
+    </div>
+    <div class="chat-suggestions">
+      <button type="button">推荐适合零基础学 AI 的书</button>
+      <button type="button">我想做一个 Python Web 项目</button>
+      <button type="button">有哪些现在可以借的热门书？</button>
+    </div>
+  </div>
+  <form class="chat-form">
+    <textarea rows="1" maxlength="600" placeholder="输入问题，例如：先学 Python 还是机器学习？"></textarea>
+    <button type="submit" aria-label="发送">➤</button>
+  </form>
+  <footer class="chat-foot">DeepSeek 驱动 · 未配置 API 时自动使用本地助手</footer>
+</aside>
+{% endblock %}

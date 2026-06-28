@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}图书管理 - 书伴AI{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="section-heading"><div><span class="eyebrow">ADMIN CONSOLE</span><h1>图书管理</h1><p>维护校园图书馆馆藏资料与库存</p></div><span class="result-count">馆藏 {{ books|length }} 种</span></div>
+  <details class="admin-form-panel" {% if edit_book %}open{% endif %}>
+    <summary>{{ '编辑图书：' + edit_book.title if edit_book else '＋ 新增图书' }}</summary>
+    <form class="book-form" method="post" action="{{ '/admin/books/' ~ edit_book.id ~ '/edit' if edit_book else '/admin/books/add' }}">
+      <label>书名<input name="title" required value="{{ edit_book.title if edit_book else '' }}"></label>
+      <label>作者<input name="author" required value="{{ edit_book.author if edit_book else '' }}"></label>
+      <label>分类<input name="category" required value="{{ edit_book.category if edit_book else '' }}" placeholder="如：人工智能"></label>
+      <label>出版社<input name="publisher" required value="{{ edit_book.publisher if edit_book else '' }}"></label>
+      <label>阅读难度<select name="difficulty"><option value="入门" {% if not edit_book or edit_book.difficulty == '入门' %}selected{% endif %}>入门</option><option value="进阶" {% if edit_book and edit_book.difficulty == '进阶' %}selected{% endif %}>进阶</option></select></label>
+      <label>总库存<input type="number" min="0" name="total_count" required value="{{ edit_book.total_count if edit_book else 1 }}"></label>
+      <label>可借库存<input type="number" min="0" name="available_count" required value="{{ edit_book.available_count if edit_book else 1 }}"></label>
+      <label class="full">封面图片地址<input type="url" name="cover_url" required value="{{ edit_book.cover_url if edit_book else 'https://picsum.photos/seed/newbook/420/560' }}"></label>
+      <label class="full">图书简介<textarea name="description" rows="3" required>{{ edit_book.description if edit_book else '' }}</textarea></label>
+      <label class="full">内容亮点<textarea name="highlights" rows="2">{{ edit_book.highlights if edit_book else '' }}</textarea></label>
+      <label class="full">适合人群<textarea name="suitable_for" rows="2">{{ edit_book.suitable_for if edit_book else '' }}</textarea></label>
+      <label class="full">阅读建议<textarea name="learning_advice" rows="2">{{ edit_book.learning_advice if edit_book else '' }}</textarea></label>
+      <div class="form-actions full"><button class="btn btn-primary" type="submit">{{ '保存修改' if edit_book else '新增图书' }}</button>{% if edit_book %}<a class="btn btn-ghost" href="/admin/books">取消编辑</a>{% endif %}</div>
+    </form>
+  </details>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>图书</th><th>分类</th><th>库存</th><th>借阅次数</th><th>操作</th></tr></thead>
+      <tbody>
+      {% for book in books %}
+      <tr>
+        <td>#{{ book.id }}</td>
+        <td><div class="table-book"><img src="{{ book.cover_url }}" alt=""><div><strong>{{ book.title }}</strong><span>{{ book.author }} · {{ book.publisher }}</span></div></div></td>
+        <td><span class="table-tag">{{ book.category }}</span></td>
+        <td><strong>{{ book.available_count }}</strong> / {{ book.total_count }}</td>
+        <td>{{ book.borrow_count }}</td>
+        <td><div class="action-row"><a class="btn btn-small btn-soft" href="/admin/books?edit_id={{ book.id }}">编辑</a><form method="post" action="/admin/books/{{ book.id }}/delete" data-confirm="确认删除《{{ book.title }}》吗？"><button class="btn btn-small btn-danger" type="submit">删除</button></form></div></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

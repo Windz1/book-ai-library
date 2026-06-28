@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}登录 - 书伴AI{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-intro">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1>每一次登录，<br>都是新知识的开始。</h1>
+    <p>登录后借阅馆藏图书，查看个人记录，并获取懂你的 AI 阅读建议。</p>
+    <div class="demo-accounts">
+      <strong>演示账号</strong>
+      <span>学生：student1 / 123456</span>
+      <span>管理员：admin / admin123</span>
+    </div>
+  </div>
+  <form class="auth-card" method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <h2>账号登录</h2>
+    <p class="muted">请输入校园图书系统账号</p>
+    <label>用户名<input name="username" required autocomplete="username" placeholder="请输入用户名"></label>
+    <label>密码<input type="password" name="password" required autocomplete="current-password" placeholder="请输入密码"></label>
+    <button class="btn btn-primary btn-block" type="submit">登录系统</button>
+    <p class="form-foot">还没有账号？<a href="/register">立即注册</a></p>
+  </form>
+</section>
+{% endblock %}

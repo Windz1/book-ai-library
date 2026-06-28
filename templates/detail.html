@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - 书伴AI{% endblock %}
+{% block content %}
+<section class="container detail-page">
+  <a class="back-link" href="/">← 返回图书大厅</a>
+  <div class="detail-card">
+    <div class="detail-cover"><img src="{{ book.cover_url }}" alt="{{ book.title }}封面"></div>
+    <div class="detail-info">
+      <div class="tag-row"><span class="category-tag static">{{ book.category }}</span><span class="status-dot {{ 'unavailable' if book.available_count == 0 else '' }}">{{ '暂无库存' if book.available_count == 0 else '当前可借' }}</span></div>
+      <h1>{{ book.title }}</h1>
+      <p class="detail-author">{{ book.author }} 著 · {{ book.difficulty }}难度</p>
+      <dl class="book-facts">
+        <div><dt>出版社</dt><dd>{{ book.publisher }}</dd></div>
+        <div><dt>总库存</dt><dd>{{ book.total_count }} 本</dd></div>
+        <div><dt>可借库存</dt><dd>{{ book.available_count }} 本</dd></div>
+        <div><dt>累计借阅</dt><dd>{{ book.borrow_count }} 次</dd></div>
+      </dl>
+      <div class="description-block"><h3>内容简介</h3><p>{{ book.description }}</p></div>
+      <div class="reading-guide">
+        <div><span>✨</span><section><h3>内容亮点</h3><p>{{ book.highlights or '知识结构清晰，适合作为课程学习和项目实践参考。' }}</p></section></div>
+        <div><span>🎓</span><section><h3>适合人群</h3><p>{{ book.suitable_for or '希望学习本领域知识的在校学生。' }}</p></section></div>
+        <div><span>🧭</span><section><h3>阅读与学习建议</h3><p>{{ book.learning_advice or '建议结合目录制定阅读计划，并通过练习巩固知识。' }}</p></section></div>
+      </div>
+      {% if current_user and current_user.role == 'user' %}
+      <form method="post" action="/books/{{ book.id }}/borrow">
+        <button class="btn btn-primary btn-large" type="submit" {% if book.available_count == 0 %}disabled{% endif %}>{{ '当前无库存' if book.available_count == 0 else '立即借阅' }}</button>
+      </form>
+      {% elif not current_user %}
+        <a class="btn btn-primary btn-large" href="/login?next=/books/{{ book.id }}">登录后借阅</a>
+      {% else %}
+        <p class="admin-note">管理员账号可在后台管理此图书。</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="related-section">
+    <div class="section-heading"><div><span class="eyebrow">YOU MAY ALSO LIKE</span><h2>相关推荐</h2><p>根据分类与馆藏热度为你推荐</p></div></div>
+    <div class="related-grid">
+      {% for item in related_books %}
+      <a class="related-card" href="/books/{{ item.id }}">
+        <img src="{{ item.cover_url }}" alt="{{ item.title }}">
+        <div><span>{{ item.category }} · {{ item.difficulty }}</span><h3>{{ item.title }}</h3><p>{{ item.author }}</p><small>{{ '可借 ' ~ item.available_count ~ ' 本' if item.available_count else '暂时借完' }} →</small></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
